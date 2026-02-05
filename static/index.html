@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocalGuard | AI Voice Detection</title>
+    <meta name="description" content="Advanced AI-generated voice detection system. Analyze audio for synthetic patterns.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --secondary: #a855f7;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.1) 0, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 90%;
+            margin: 4rem auto;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .config-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .config-row { grid-template-columns: 1fr; }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            color: white;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--glass-border);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: rgba(30, 41, 59, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        .drop-zone.active {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            transform: scale(1.02);
+        }
+
+        .drop-zone-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .btn-analyze {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px var(--primary-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn-analyze:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Results Display */
+        .results-container {
+            margin-top: 2rem;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .result-pill.human { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .result-pill.ai { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+
+        .confidence-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar-bg {
+            background: rgba(15, 23, 42, 0.5);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 1s cubic-bezier(0.1, 0, 0, 1);
+        }
+
+        .explanation {
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem;
+            color: var(--text-dim);
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">VocalGuard</div>
+            <p class="subtitle">Secure your audio with blockchain-grade AI voice detection analytics.</p>
+        </header>
+
+        <div class="main-card">
+            <div class="config-row">
+                <div class="input-group">
+                    <label for="apiKey">API Key</label>
+                    <input type="password" id="apiKey" placeholder="sk_test_..." value="sk_test_123456789">
+                </div>
+                <div class="input-group">
+                    <label for="language">Language</label>
+                    <select id="language">
+                        <option value="English">English</option>
+                        <option value="Tamil">Tamil</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Malayalam">Malayalam</option>
+                        <option value="Telugu">Telugu</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="drop-zone" id="dropZone">
+                <span class="drop-zone-icon">🎙️</span>
+                <p id="fileName">Drag & drop MP3 here or click to browse</p>
+                <input type="file" id="fileInput" accept="audio/mpeg" style="display: none;">
+            </div>
+
+            <button class="btn-analyze" id="analyzeBtn" disabled>
+                <span class="spinner" id="btnSpinner"></span>
+                Analyze Audio
+            </button>
+
+            <div class="results-container" id="results">
+                <div id="resultType" class="result-pill"></div>
+                
+                <div class="confidence-row">
+                    <span>Confidence Score</span>
+                    <span id="confidenceText" style="font-weight: 700;">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <label>Technical Explanation</label>
+                <div class="explanation" id="explanationText"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 VocalGuard Labs. Built with Advanced DSP.
+    </footer>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const results = document.getElementById('results');
+        const progressBar = document.getElementById('progressBar');
+        const confidenceText = document.getElementById('confidenceText');
+        const resultType = document.getElementById('resultType');
+        const explanationText = document.getElementById('explanationText');
+        const btnSpinner = document.getElementById('btnSpinner');
+
+        let selectedFile = null;
+
+        // Sync API Key with localStorage
+        const apiKeyInput = document.getElementById('apiKey');
+        const savedKey = localStorage.getItem('vocalguard_key');
+        if (savedKey) apiKeyInput.value = savedKey;
+        apiKeyInput.addEventListener('change', () => {
+            localStorage.setItem('vocalguard_key', apiKeyInput.value);
+        });
+
+        // Click to upload
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // File drag and drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('active');
+        });
+
+        ['dragleave', 'drop'].forEach(event => {
+            dropZone.addEventListener(event, () => dropZone.classList.remove('active'));
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            handleFileSelection(file);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelection(e.target.files[0]);
+        });
+
+        function handleFileSelection(file) {
+            if (file && file.type === 'audio/mpeg') {
+                selectedFile = file;
+                fileName.textContent = `Selected: ${file.name}`;
+                analyzeBtn.disabled = false;
+                results.style.display = 'none';
+            } else {
+                alert('Please upload a valid MP3 file.');
+            }
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            const apiKey = apiKeyInput.value.trim();
+            const language = document.getElementById('language').value;
+
+            if (!apiKey) {
+                alert('Please enter your API key.');
+                return;
+            }
+
+            // UI State: Loading
+            analyzeBtn.disabled = true;
+            btnSpinner.style.display = 'block';
+            results.style.display = 'none';
+
+            try {
+                const base64 = await fileToBase64(selectedFile);
+                
+                const response = await fetch('/api/voice-detection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': apiKey
+                    },
+                    body: JSON.stringify({
+                        language,
+                        audioFormat: 'mp3',
+                        audioBase64: base64
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    showResults(data);
+                } else {
+                    alert(`Error: ${data.message}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred during communication with the server.');
+            } finally {
+                analyzeBtn.disabled = false;
+                btnSpinner.style.display = 'none';
+            }
+        });
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function showResults(data) {
+            results.style.display = 'block';
+            
+            // Classification
+            const isAI = data.classification === 'AI_GENERATED';
+            resultType.textContent = isAI ? '🤖 AI DETECTED' : '👤 HUMAN VERIFIED';
+            resultType.className = `result-pill ${isAI ? 'ai' : 'human'}`;
+
+            // Confidence
+            const score = Math.round(data.confidenceScore * 100);
+            confidenceText.textContent = `${score}%`;
+            
+            // Reset and animate progress bar
+            progressBar.style.width = '0%';
+            setTimeout(() => {
+                progressBar.style.width = `${score}%`;
+            }, 100);
+
+            // Explanation
+            explanationText.textContent = data.explanation;
+            
+            // Scroll to results
+            results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
